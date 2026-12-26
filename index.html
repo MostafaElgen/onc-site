@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>ONC — حاسبة الإضافي والسهر</title>
 <meta name="description" content="برنامج ONC لحساب الإضافي والسهر: سجّل يومك الإضافي وساعات سهرك واحسب راتبك الإجمالي، بفترة شهر من 21 لـ20، سجلات وتقارير ومشاركة تقرير الشهر برابط. يعمل دون إنترنت ويزامن تلقائيًا.">
 <link rel="canonical" href="https://mostafaelgen.github.io/onc-site/">
@@ -179,7 +182,7 @@ async function download(){
   const setMsg=t=>msgs.forEach(m=>m.textContent=t);
   try{
     setMsg('جاري تجهيز التنزيل…');
-    const r=await fetch('ONC.apk.b64');
+    const r=await fetch('ONC.apk.b64?t='+Date.now(),{cache:'no-store'});
     if(!r.ok) throw new Error(r.status);
     const b64=(await r.text()).replace(/\s+/g,'');
     const bin=atob(b64);
@@ -202,6 +205,28 @@ async function download(){
 }
 document.getElementById('dl1').addEventListener('click',download);
 document.getElementById('dl2').addEventListener('click',download);
+</script>
+<script>
+// If this page came from browser cache and a newer release exists, reload
+// once with a cache-busting query so the new version shows without a
+// manual refresh. sessionStorage guards against reload loops.
+(async function(){
+  var PAGE_VERSION_CODE=81;
+  try{
+    var r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) return;
+    var v=await r.json();
+    if(v && v.versionCode>PAGE_VERSION_CODE){
+      var key='onc-reloaded-'+v.versionCode;
+      if(!sessionStorage.getItem(key)){
+        sessionStorage.setItem(key,'1');
+        var u=new URL(location.href);
+        u.searchParams.set('v',v.versionCode+'-'+Date.now());
+        location.replace(u.toString());
+      }
+    }
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
